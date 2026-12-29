@@ -1,0 +1,35 @@
+{
+  "name": "copylint",
+  "version": "0.1.0",
+  "description": "中文文案合规检查：广告法/医疗/金融/导流风险 + 反规避检测（零宽字符、拆字、繁简变体、谐音缩写），CI 闸门 + HTML 报告",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/"
+  },
+  "keywords": [
+    "copywriting",
+    "compliance",
+    "ad-law",
+    "lint",
+    "广告法",
+    "敏感词",
+    "中文"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "copylint": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
