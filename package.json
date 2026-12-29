@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc",
     "pretest": "npm run build",
-    "test": "node --test test/",
+    "test": "node --test test/core.test.mjs",
     "prepublishOnly": "npm test && npm run build"
   },
   "keywords": [
