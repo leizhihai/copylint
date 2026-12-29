@@ -1,5 +1,7 @@
 # copylint 📋
 
+[![CI](https://github.com/leizhihai/copylint/actions/workflows/ci.yml/badge.svg)](https://github.com/leizhihai/copylint/actions/workflows/ci.yml) [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 中文文案合规检查器 —— 广告法 / 医疗 / 金融 / 导流四类风险话术，**外加反规避检测**，输出法条依据与改写建议。零运行时依赖，退出码可直接当 CI 闸门。
 
 > 为什么不是又一个敏感词表？敏感词表只能抓「字面写了的」。真实文案里规避手段比正词还多：拆字（最·佳）、谐音（醉佳）、繁简混排（頂級）、零宽字符注入（最​佳）、缩写（加VX）。copylint 把这些一起抓，并在报告里标注**每条命中的规避手段**。
@@ -96,6 +98,17 @@ if (hasErrors(r)) throw new Error("文案不合规");
 
 规则依据公开法条与平台规则整理，供创作期自查；**不构成法律意见**，最终以法务与平台审核为准。
 
+## Changelog
+
+### 0.1.0（首发）
+- 四类规则（广告法 / 医疗 / 金融 / 导流）+ 法条依据与改写建议
+- 反规避检测：零宽字符注入、拆字夹符号、谐音/形近替换、繁简全角变体
+- 上下文白名单：技术语境（第一步 / 绝对值 / 根治问题）零误报
+- CLI 退出码闸门 + `--strict` + JSON 输出 + 单页 HTML 报告
+- CI：Node 20/22/24 矩阵 + 违规文案金丝雀自检（拦截退化即红）
+- 细化：修复含标点关键词（100%）命中、导流白名单语义、死代码清理、Node 24 测试兼容
+
 ## License
+
 
 MIT
