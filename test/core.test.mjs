@@ -84,6 +84,30 @@ test("反规避 6：零宽字符独立计数", () => {
   assert.equal(r.zeroWidthCount, 2);
 });
 
+// ---------- 回归：细化轮修复的三个点 ----------
+
+test("回归 1：含标点的关键词能命中（规范化后 % 变哨兵）", () => {
+  for (const s of ["100% 有效", "有效率100％好评", "１００％好评"]) {
+    assert.ok(lint(s).findings.some((f) => f.ruleId === "ad-100pct"), s);
+  }
+});
+
+test("回归 2：成分/渠道声明不误报 100% 规则", () => {
+  for (const s of ["百分百纯棉 T恤", "百分百正品保证", "100% 兼容 iPhone"]) {
+    assert.equal(lint(s).findings.some((f) => f.ruleId === "ad-100pct"), false, s);
+  }
+});
+
+test("回归 3：导流词报、伪命中放", () => {
+  // 站内出现加微信即导流（含"加微信客服"）——平台语义
+  assert.ok(lint("详情加微信：abc123").findings.some((f) => f.ruleId === "traffic-wechat"));
+  assert.ok(lint("加微信客服咨询").findings.some((f) => f.ruleId === "traffic-wechat"));
+  // 真正的伪命中：加微波炉
+  assert.equal(lint("加微波炉也太小了").findings.some((f) => f.ruleId === "traffic-wechat"), false);
+  // 半角第1步不误报
+  assert.equal(lint("第1步：安装依赖").findings.some((f) => f.ruleId === "ad-top1"), false);
+});
+
 test("反规避：命中位置回溯到原文正确", () => {
   const text = "前缀前缀这款最·佳的产品";
   const r = lint(text);

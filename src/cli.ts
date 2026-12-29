@@ -11,9 +11,9 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { lint, hasErrors } from "./lint.js";
+import { lint } from "./lint.js";
 import { renderHtml } from "./report.js";
-import type { LintResult, Finding } from "./types.js";
+import type { LintResult } from "./types.js";
 
 const CATEGORY_LABEL: Record<string, string> = {
   "ad-law": "广告法",

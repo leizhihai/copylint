@@ -202,7 +202,9 @@ export function normalize(input: string): Normalized {
 export function loosePattern(keyword: string): string {
   const chars = Array.from(keyword);
   const sep = "[\\u0000\\s\\p{P}\\p{S}]*";
-  return chars.map((c) => escapeRe(c)).join(sep);
+  return chars
+    .map((c) => (/[\p{P}\p{S}]/u.test(c) ? "\\u0000" : escapeRe(c)))
+    .join(sep);
 }
 
 export function escapeRe(s: string): string {
@@ -254,69 +256,3 @@ export function variantPatterns(
 }
 
 /** 缩写型规避：加微信 → 加VX / jwx / v信（只在显式 variants 里声明，避免误报） */
-
-export interface Match {
-  /** 规范化文本中的起止 */
-  start: number;
-  end: number;
-  /** 命中原文区间（综合所有参与字符） */
-  sourceStart: number;
-  sourceEnd: number;
-  /** 命中的实际文本（原文切片） */
-  sourceText: string;
-  evasion: EvasionKind[];
-}
-
-/** 在规范化文本上找第一个匹配；回溯原文位置并汇总规避手段 */
-export function firstMatch(
-  norm: Normalized,
-  pattern: RegExp,
-): Match | null {
-  pattern.lastIndex = 0;
-  const m = pattern.exec(norm.text);
-  if (!m || m.index < 0) return null;
-  const start = m.index;
-  const end = start + m[0].length;
-
-  let sourceStart = -1;
-  let sourceEnd = -1;
-  const evasion = new Set<EvasionKind>();
-  for (let i = start; i < end; i++) {
-    const [s, e] = norm.map[i];
-    if (sourceStart < 0 || s < sourceStart) sourceStart = s;
-    if (e > sourceEnd) sourceEnd = e;
-    for (const f of norm.charFlags[i] ?? []) evasion.add(f);
-    // 分隔哨兵夹在词中间 → 拆字规避
-    if (norm.text[i] === "\u0000" && i > start && i < end - 1) evasion.add("separated");
-  }
-  if (sourceStart < 0) return null;
-  return {
-    start,
-    end,
-    sourceStart,
-    sourceEnd,
-    sourceText: "", // 由调用方用原文填充
-    evasion: [...evasion],
-  };
-}
-
-/** 找全部匹配（非重叠） */
-export function allMatches(norm: Normalized, pattern: RegExp): Match[] {
-  const out: Match[] = [];
-  let from = 0;
-  const original = pattern.lastIndex;
-  while (from <= norm.text.length) {
-    pattern.lastIndex = from;
-    const m = pattern.exec(norm.text);
-    if (!m || m.index < 0) break;
-    const hit = firstMatch({ ...norm, text: norm.text.slice(m.index) , map: norm.map.slice(m.index), charFlags: norm.charFlags.slice(m.index) }, new RegExp(`^${pattern.source}`, pattern.flags.replace("g", "")));
-    if (hit) {
-      hit.start += m.index;
-      hit.end += m.index;
-      out.push(hit);
-      from = Math.max(hit.end, m.index + 1);
-    } else break;
-  }
-  pattern.lastIndex = original;
-  return out;
-}
